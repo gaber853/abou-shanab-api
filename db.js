@@ -69,6 +69,7 @@ async function init() {
   const q = impl.query;
   await q(`CREATE TABLE IF NOT EXISTS categories (id ${AUTO}, name TEXT NOT NULL, sort INTEGER NOT NULL DEFAULT 0)`);
   await q(`CREATE TABLE IF NOT EXISTS products (id ${AUTO}, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', category_id INTEGER, price ${NUM} NOT NULL, image_url TEXT NOT NULL DEFAULT '', image_data TEXT NOT NULL DEFAULT '', sort INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`);
+  try { await q('ALTER TABLE products ALTER COLUMN price DROP NOT NULL'); } catch (e) { /* already nullable, or sqlite */ }
   await q(`CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`);
   const c = await q('SELECT COUNT(*) AS c FROM categories');
   if (Number(c[0].c) === 0) {
