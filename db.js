@@ -76,7 +76,9 @@ async function init() {
     for (let i = 0; i < CATEGORIES.length; i++) await q('INSERT INTO categories (name, sort) VALUES (?, ?)', [CATEGORIES[i], i]);
   }
   const p = await q('SELECT COUNT(*) AS c FROM products');
-  if (Number(p[0].c) === 0) {
+  const seeded = await q("SELECT key FROM settings WHERE key = 'seeded'");
+  // بنزرع المنتجات التجريبية مرة واحدة بس في قاعدة بيانات جديدة، مش كل مرة السيرفر يقوم
+  if (Number(p[0].c) === 0 && !seeded.length) {
     const cats = await q('SELECT id, name FROM categories');
     const byName = new Map(cats.map(r => [r.name, r.id]));
     let i = 0;
@@ -85,6 +87,7 @@ async function init() {
         [name, desc, byName.get(cat) || null, price, pexels(photo), '', i++, new Date().toISOString()]);
     }
   }
+  if (!seeded.length) await q("INSERT INTO settings (key, value) VALUES ('seeded', ?)", [new Date().toISOString()]);
 }
 impl.init = init;
 impl.CATEGORIES = CATEGORIES;
