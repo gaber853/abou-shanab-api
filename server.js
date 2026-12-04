@@ -79,7 +79,7 @@ function limited(ip) {
 function fail(ip) { const r = fails.get(ip); if (!r || Date.now() - r.t > 15 * 60 * 1000) fails.set(ip, { n: 1, t: Date.now() }); else r.n++; }
 
 // ---------- product helpers ----------
-const productOut = p => ({ id: p.id, name: p.name, description: p.description, categoryId: p.category_id, price: Number(p.price), image: p.image_data || p.image_url || '', imageUrl: p.image_url || '', hasUpload: !!p.image_data, sort: p.sort });
+const productOut = p => ({ id: p.id, name: p.name, description: p.description, categoryId: p.category_id, price: Number(p.price), image: p.image_data ? ('/api/img/' + p.id) : (p.image_url || ''), imageUrl: p.image_url || '', hasUpload: !!p.image_data, sort: p.sort });
 function cleanProduct(b, partial) {
   const out = {};
   if (!partial || b.name !== undefined) {
