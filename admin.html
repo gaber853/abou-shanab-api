@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم أبو شنب</title>
+<style>
+:root{--gold:#c9a24b;--gold2:#e8cf8a;--dark:#17140f;--card:#211d15;--line:#3a3222;--txt:#f4eee0;--mut:#a9a08a;--red:#e0574f;--green:#4caf7d}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--dark);color:var(--txt);line-height:1.6;min-height:100vh}
+button,input,select,textarea{font-family:inherit;font-size:16px}
+.btn{background:var(--gold);color:#17140f;border:0;padding:12px 20px;border-radius:12px;font-weight:700;cursor:pointer}
+.btn:active{transform:scale(.99)}
+.btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn.red{background:#3a1f1d;color:#ff9b95;border:1px solid #6b2f2a}
+.wrap{max-width:820px;margin:0 auto;padding:14px}
+.login{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px}
+.login h1{font-size:22px;color:var(--gold2);text-align:center;margin-bottom:4px}
+.login p{text-align:center;color:var(--mut);font-size:13px;margin-bottom:18px}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
+input,select,textarea{width:100%;background:#191510;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px}
+input:focus,select,textarea:focus{outline:1px solid var(--gold)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.head b{color:var(--gold2);font-size:18px}
+.head small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.pill{font-size:12px;color:var(--mut);background:#191510;border:1px solid var(--line);border-radius:20px;padding:5px 12px}
+.pill.ok{color:#9fe0bf;border-color:#2f5a44}.pill.err{color:#ff9b95;border-color:#6b2f2a}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#2a2418;flex:0 0 auto}
+.thumb.ph{display:flex;align-items:center;justify-content:center;color:#6b6250;font-size:24px}
+.meta{flex:1;min-width:0}
+.meta h3{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{font-size:13px;color:var(--mut)}
+.meta .pr{color:var(--gold2);font-weight:700;font-size:14px}
+.acts{display:flex;gap:6px;flex:0 0 auto}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.sheet{position:fixed;inset:0;background:#000c;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.on{display:flex}
+.sheet .box{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:18px;color:var(--gold2);margin-bottom:6px}
+.sheet .foot{display:flex;gap:10px;margin-top:16px}
+.sheet .foot .btn{flex:1}
+.imgprev{width:100%;height:170px;border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px;overflow:hidden;background:#191510;margin-bottom:8px}
+.imgprev img{width:100%;height:100%;object-fit:cover}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2b2519;border:1px solid var(--gold);color:var(--txt);padding:11px 18px;border-radius:30px;font-size:14px;z-index:50;display:none;max-width:90vw;text-align:center}
+.toast.on{display:block}
+.toast.err{border-color:var(--red)}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;color:var(--mut);font-size:14px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login hide">
+  <h1>لوحة تحكم أبو شنب</h1>
+  <p>ادخل باسم المستخدم وكلمة المرور</p>
+  <form id="loginForm">
+    <label for="u">اسم المستخدم</label>
+    <input id="u" autocomplete="username" value="admin">
+    <label for="p">كلمة المرور</label>
+    <input id="p" type="password" autocomplete="current-password">
+    <div style="height:16px"></div>
+    <button class="btn" style="width:100%" type="submit" id="loginBtn">دخول</button>
+  </form>
+</div>
+
+<div id="appView" class="wrap hide">
+  <div class="head">
+    <div><b>المنتجات</b><small>أبو شنب - دهب صيني واستانلس</small></div>
+    <button class="btn ghost sm" id="logoutBtn">خروج</button>
+  </div>
+  <div class="bar">
+    <button class="btn" id="addBtn">+ إضافة منتج</button>
+    <span class="pill" id="pubPill">...</span>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="empty hide" id="empty">مفيش منتجات لسه. اضغط "إضافة منتج".</div>
+  <details>
+    <summary>تغيير كلمة المرور</summary>
+    <label>كلمة المرور الحالية</label><input id="cpOld" type="password">
+    <label>كلمة المرور الجديدة</label><input id="cpNew" type="password">
+    <div style="height:12px"></div>
+    <button class="btn ghost" id="cpBtn">تغيير</button>
+  </details>
+  <div style="height:40px"></div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="box">
+    <h2 id="sheetTitle">إضافة منتج</h2>
+    <div class="imgprev" id="imgPrev">مفيش صورة</div>
+    <div style="display:flex;gap:8px">
+      <label class="btn ghost sm" style="flex:1;text-align:center;margin:0" for="file">اختار صورة من الموبايل</label>
+      <button class="btn ghost sm" id="clearImg" type="button">شيل الصورة</button>
+    </div>
+    <input id="file" type="file" accept="image/*" class="hide">
+    <label for="imgUrl">أو الصق لينك صورة</label>
+    <input id="imgUrl" placeholder="https://..." inputmode="url">
+    <label for="name">اسم القطعة</label>
+    <input id="name" maxlength="120" placeholder="مثال: سلسلة إيطالي">
+    <label for="cat">القسم</label>
+    <select id="cat"></select>
+    <label for="price">السعر (جنيه)</label>
+    <input id="price" type="number" min="1" step="1" inputmode="numeric" placeholder="120">
+    <label for="desc">وصف قصير (اختياري)</label>
+    <input id="desc" maxlength="200" placeholder="دهب صيني">
+    <div class="foot">
+      <button class="btn ghost" id="cancelBtn" type="button">إلغاء</button>
+      <button class="btn" id="saveBtn" type="button">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var state = { products: [], categories: [], editing: null, imageData: null, imageUrl: '' };
+var $ = function (id) { return document.getElementById(id); };
+function toast(msg, isErr) {
+  var t = $('toast'); t.textContent = msg; t.className = 'toast on' + (isErr ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.className = 'toast'; }, 4000);
+}
+function api(path, opts) {
+  opts = opts || {};
+  return fetch(path, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, ...opts })
+    .then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (b) {
+        if (!r.ok) { var e = new Error(b.error || ('خطأ ' + r.status)); e.status = r.status; throw e; }
+        return b;
+      });
+    });
+}
+function money(n) { return Number(n).toLocaleString('en-US'); }
+
+// ---------- auth ----------
+function showLogin() { $('loginView').classList.remove('hide'); $('appView').classList.add('hide'); }
+function showApp() { $('loginView').classList.add('hide'); $('appView').classList.remove('hide'); load(); }
+$('loginForm').onsubmit = function (ev) {
+  ev.preventDefault();
+  var btn = $('loginBtn'); btn.disabled = true; btn.textContent = '...';
+  api('/api/admin/login', { method: 'POST', body: JSON.stringify({ username: $('u').value.trim(), password: $('p').value }) })
+    .then(function () { $('p').value = ''; showApp(); })
+    .catch(function (e) { toast(e.message, true); })
+    .then(function () { btn.disabled = false; btn.textContent = 'دخول'; });
+};
+$('logoutBtn').onclick = function () { api('/api/admin/logout', { method: 'POST' }).then(showLogin).catch(showLogin); };
+
+// ---------- data ----------
+function load() {
+  return api('/api/admin/products').then(function (b) {
+    state.products = b.products; state.categories = b.categories;
+    render(); renderPublish(b.publishState);
+  }).catch(function (e) {
+    if (e.status === 401) showLogin(); else toast(e.message, true);
+  });
+}
+function renderPublish(st) {
+  var p = $('pubPill');
+  if (!st) { p.className = 'pill'; p.textContent = 'لسه محصلش نشر'; return; }
+  if (st.ok && st.skipped) { p.className = 'pill ok'; p.textContent = 'التعديلات بتظهر على الموقع فوراً ✅'; }
+  else if (st.ok) { p.className = 'pill ok'; p.textContent = 'الموقع متحدث ✅ ' + new Date(st.at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); }
+  else { p.className = 'pill err'; p.textContent = 'النشر فشل - اضغط للنشر'; p.onclick = republish; }
+}
+function republish() {
+  var p = $('pubPill'); p.textContent = 'بيتم النشر...'; p.className = 'pill';
+  api('/api/admin/publish', { method: 'POST' }).then(function (r) { renderPublish({ ok: true, at: new Date().toISOString() }); toast('تم النشر'); })
+    .catch(function (e) { p.className = 'pill err'; p.textContent = 'النشر فشل - اضغط للنشر'; toast(e.message, true); });
+}
+function render() {
+  var list = $('list'); list.innerHTML = '';
+  $('empty').classList.toggle('hide', state.products.length > 0);
+  state.products.forEach(function (p) {
+    var row = document.createElement('div'); row.className = 'row';
+    var img = p.image ? '<img class="thumb" loading="lazy" alt="" src="' + p.image + '">' : '<div class="thumb ph">🖼</div>';
+    row.innerHTML = img + '<div class="meta"><h3></h3><span></span><div class="pr"></div></div>' +
+      '<div class="acts"><button class="btn ghost sm" data-a="edit">تعديل</button><button class="btn red sm" data-a="del">حذف</button></div>';
+    row.querySelector('h3').textContent = p.name;
+    var c = state.categories.filter(function (x) { return x.id === p.categoryId; })[0];
+    row.querySelector('span').textContent = c ? c.name : '';
+    row.querySelector('.pr').textContent = money(p.price) + ' جنيه';
+    row.querySelector('[data-a=edit]').onclick = function () { openSheet(p); };
+    row.querySelector('[data-a=del]').onclick = function () { del(p); };
+    list.appendChild(row);
+  });
+}
+function del(p) {
+  if (!confirm('تحذف "' + p.name + '"؟')) return;
+  api('/api/admin/products/' + p.id, { method: 'DELETE' }).then(function (r) {
+    toast(r.publish && r.publish.ok ? 'اتحذف واتنشر' : 'اتحذف، بس النشر فشل', !(r.publish && r.publish.ok));
+    return load();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+// ---------- sheet ----------
+function openSheet(p) {
+  state.editing = p || null;
+  state.imageData = null; state.imageUrl = p ? (p.hasUpload ? '' : p.imageUrl) : '';
+  $('sheetTitle').textContent = p ? 'تعديل منتج' : 'إضافة منتج';
+  $('name').value = p ? p.name : '';
+  $('price').value = p ? p.price : '';
+  $('desc').value = p ? p.description : '';
+  $('imgUrl').value = state.imageUrl;
+  var sel = $('cat'); sel.innerHTML = '';
+  state.categories.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.name; sel.appendChild(o); });
+  if (p && p.categoryId) sel.value = p.categoryId;
+  $('file').value = '';
+  setPreview(p ? p.image : '');
+  $('sheet').classList.add('on');
+}
+function setPreview(src) {
+  var box = $('imgPrev');
+  box.innerHTML = src ? '<img alt="" src="' + src + '">' : 'مفيش صورة';
+}
+$('imgUrl').oninput = function () { state.imageUrl = this.value.trim(); if (!state.imageData) setPreview(state.imageUrl); };
+$('clearImg').onclick = function () { state.imageData = null; state.imageUrl = ''; $('imgUrl').value = ''; $('file').value = ''; setPreview(''); };
+$('file').onchange = function () {
+  var f = this.files && this.files[0]; if (!f) return;
+  if (!/^image\//.test(f.type)) { toast('اختار صورة', true); return; }
+  var img = new Image(), url = URL.createObjectURL(f);
+  img.onload = function () {
+    var max = 900, w = img.width, h = img.height;
+    if (w > max || h > max) { var s = Math.min(max / w, max / h); w = Math.round(w * s); h = Math.round(h * s); }
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, 0, 0, w, h);
+    var data = c.toDataURL('image/jpeg', 0.82);
+    URL.revokeObjectURL(url);
+    state.imageData = data; setPreview(data);
+  };
+  img.onerror = function () { toast('الصورة مش مقروءة', true); };
+  img.src = url;
+};
+$('cancelBtn').onclick = function () { $('sheet').classList.remove('on'); };
+$('addBtn').onclick = function () { openSheet(null); };
+$('saveBtn').onclick = function () {
+  var body = {
+    name: $('name').value.trim(),
+    price: $('price').value,
+    categoryId: Number($('cat').value),
+    description: $('desc').value.trim(),
+    imageUrl: state.imageData ? '' : $('imgUrl').value.trim()
+  };
+  if (state.imageData !== null) body.imageData = state.imageData;
+  if (!body.name) return toast('اكتب اسم القطعة', true);
+  if (!(Number(body.price) > 0)) return toast('اكتب السعر', true);
+  var btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'بيتحفظ...';
+  var req = state.editing ? api('/api/admin/products/' + state.editing.id, { method: 'PATCH', body: JSON.stringify(body) })
+    : api('/api/admin/products', { method: 'POST', body: JSON.stringify(body) });
+  req.then(function (r) {
+    $('sheet').classList.remove('on');
+    if (r.publish && r.publish.ok) toast('اتحفظ وظهر على الموقع');
+    else toast('اتحفظ، بس النشر على الموقع فشل - اضغط على الشريط الأحمر', true);
+    return load();
+  }).catch(function (e) { toast(e.message, true); })
+    .then(function () { btn.disabled = false; btn.textContent = 'حفظ'; });
+};
+
+// ---------- change password ----------
+$('cpBtn').onclick = function () {
+  api('/api/admin/change-password', { method: 'POST', body: JSON.stringify({ currentPassword: $('cpOld').value, newPassword: $('cpNew').value }) })
+    .then(function () { $('cpOld').value = ''; $('cpNew').value = ''; toast('تم تغيير كلمة المرور'); })
+    .catch(function (e) { toast(e.message, true); });
+};
+
+// ---------- boot ----------
+api('/api/admin/me').then(function (b) { b.authenticated ? showApp() : showLogin(); }).catch(showLogin);
+</script>
+</body>
+</html>
