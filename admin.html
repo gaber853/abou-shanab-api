@@ -105,8 +105,8 @@ summary{cursor:pointer;color:var(--mut);font-size:14px}
     <input id="name" maxlength="120" placeholder="مثال: سلسلة إيطالي">
     <label for="cat">القسم</label>
     <select id="cat"></select>
-    <label for="price">السعر (جنيه)</label>
-    <input id="price" type="number" min="1" step="1" inputmode="numeric" placeholder="120">
+    <label for="price">السعر (جنيه) - اختياري</label>
+    <input id="price" type="number" min="1" step="1" inputmode="numeric" placeholder="اسأل عن السعر">
     <label for="desc">وصف قصير (اختياري)</label>
     <input id="desc" maxlength="200" placeholder="دهب صيني">
     <div class="foot">
@@ -182,7 +182,7 @@ function render() {
     row.querySelector('h3').textContent = p.name;
     var c = state.categories.filter(function (x) { return x.id === p.categoryId; })[0];
     row.querySelector('span').textContent = c ? c.name : '';
-    row.querySelector('.pr').textContent = money(p.price) + ' جنيه';
+    row.querySelector('.pr').textContent = (p.price === null || p.price === undefined || p.price === '') ? 'اسأل عن السعر' : money(p.price) + ' جنيه';
     row.querySelector('[data-a=edit]').onclick = function () { openSheet(p); };
     row.querySelector('[data-a=del]').onclick = function () { del(p); };
     list.appendChild(row);
@@ -202,7 +202,7 @@ function openSheet(p) {
   state.imageData = null; state.imageUrl = p ? (p.hasUpload ? '' : p.imageUrl) : '';
   $('sheetTitle').textContent = p ? 'تعديل منتج' : 'إضافة منتج';
   $('name').value = p ? p.name : '';
-  $('price').value = p ? p.price : '';
+  $('price').value = (p && p.price !== null && p.price !== undefined) ? p.price : '';
   $('desc').value = p ? p.description : '';
   $('imgUrl').value = state.imageUrl;
   var sel = $('cat'); sel.innerHTML = '';
@@ -239,14 +239,14 @@ $('addBtn').onclick = function () { openSheet(null); };
 $('saveBtn').onclick = function () {
   var body = {
     name: $('name').value.trim(),
-    price: $('price').value,
+    price: $('price').value.trim() === '' ? null : $('price').value,
     categoryId: Number($('cat').value),
     description: $('desc').value.trim(),
     imageUrl: state.imageData ? '' : $('imgUrl').value.trim()
   };
   if (state.imageData !== null) body.imageData = state.imageData;
   if (!body.name) return toast('اكتب اسم القطعة', true);
-  if (!(Number(body.price) > 0)) return toast('اكتب السعر', true);
+  if (body.price !== null && !(Number(body.price) > 0)) return toast('السعر غير صحيح', true);
   var btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'بيتحفظ...';
   var req = state.editing ? api('/api/admin/products/' + state.editing.id, { method: 'PATCH', body: JSON.stringify(body) })
     : api('/api/admin/products', { method: 'POST', body: JSON.stringify(body) });
