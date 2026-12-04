@@ -79,7 +79,7 @@ function limited(ip) {
 function fail(ip) { const r = fails.get(ip); if (!r || Date.now() - r.t > 15 * 60 * 1000) fails.set(ip, { n: 1, t: Date.now() }); else r.n++; }
 
 // ---------- product helpers ----------
-const productOut = p => ({ id: p.id, name: p.name, description: p.description, categoryId: p.category_id, price: Number(p.price), image: p.image_data ? ('/api/img/' + p.id) : (p.image_url || ''), imageUrl: p.image_url || '', hasUpload: !!p.image_data, sort: p.sort });
+const productOut = p => ({ id: p.id, name: p.name, description: p.description, categoryId: p.category_id, price: (p.price === null || p.price === undefined) ? null : Number(p.price), image: p.image_data ? ('/api/img/' + p.id) : (p.image_url || ''), imageUrl: p.image_url || '', hasUpload: !!p.image_data, sort: p.sort });
 function cleanProduct(b, partial) {
   const out = {};
   if (!partial || b.name !== undefined) {
@@ -88,9 +88,14 @@ function cleanProduct(b, partial) {
     out.name = name;
   }
   if (!partial || b.price !== undefined) {
-    const p = Number(b.price);
-    if (!(p > 0) || p > 1000000) throw new Error('السعر غير صحيح');
-    out.price = Math.round(p * 100) / 100;
+    const raw = b.price;
+    if (raw === '' || raw === null || raw === undefined) {
+      out.price = null; // سعر غير محدد: الموقع بيعرض "اسأل عن السعر"
+    } else {
+      const p = Number(raw);
+      if (!(p > 0) || p > 1000000) throw new Error('السعر غير صحيح');
+      out.price = Math.round(p * 100) / 100;
+    }
   }
   if (!partial || b.categoryId !== undefined) {
     const c = Number(b.categoryId);
@@ -146,7 +151,7 @@ async function publish() {
     name: p.name,
     cat: catName.get(p.category_id) || '',
     desc: p.description || '',
-    price: Number(p.price),
+    price: (p.price === null || p.price === undefined) ? null : Number(p.price),
     img: p.image_data ? `${imgDir}/p-${p.id}.jpg?v=${stamp}` : (p.image_url || '')
   }));
   const data = { updated: new Date().toISOString(), categories: cats.map(c => c.name), products: items };
